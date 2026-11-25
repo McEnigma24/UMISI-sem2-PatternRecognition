@@ -1,0 +1,3 @@
+[submodule "lab04/classic_ours"]
+	path = lab04/classic_ours
+	url = https://github.com/AndreRab/pattern_recognition.git
