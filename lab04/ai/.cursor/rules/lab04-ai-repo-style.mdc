@@ -1,0 +1,16 @@
+---
+description: lab04/ai — styl repo, tylko zmiany inkrementalne
+alwaysApply: true
+---
+
+# lab04/ai: styl repo (MUST)
+
+**MUST:** trzymać się obecnych konwencji:
+
+- moduły: `_utils_/`, `lit/`, `models/`, `pipeline.py`, `infer.py`
+- logi po polsku przez `log_print`; postęp kolejki przez `log_progress` (`PROGRESS LOG - `)
+- jawne parametry treningu w presetach, nie domyślne w trainerze
+
+**MUST:** zmiany **inkrementalne** — rozszerzać istniejące pliki i funkcje tam, gdzie już jest dana odpowiedzialność.
+
+**MUST NOT:** refactory „przy okazji” (przenoszenie plików, zmiana nazw API, nowe warstwy abstrakcji, formatowanie niepowiązanych fragmentów). Większy refactor tylko na wyraźną prośbę użytkownika.

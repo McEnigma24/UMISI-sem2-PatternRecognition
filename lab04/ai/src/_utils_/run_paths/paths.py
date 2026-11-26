@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 _RUN_SEP = "___"
+FINISHED_MARKER = "_FINISHED_"
 
 
 def project_root() -> Path:
@@ -29,8 +30,22 @@ def run_dir_name(run_tag: str | None = None, when: datetime | None = None) -> st
     return f"{prefix}{_RUN_SEP}{date}"
 
 
-def phase_root(phase: str, architecture: str) -> Path:
-    return project_root() / "saved_models" / phase / architecture
+def run_tag_from_dir_name(dir_name: str) -> str | None:
+    parts = dir_name.split(_RUN_SEP)
+    if len(parts) >= 3:
+        return parts[1]
+    return None
+
+
+def phase_root(phase: str, architecture: str, *, group: str | None = None) -> Path:
+    base = project_root() / "saved_models" / phase
+    if group:
+        return base / "groups" / _sanitize_tag(group) / architecture
+    return base / architecture
+
+
+def group_evaluation_root(group: str) -> Path:
+    return project_root() / "model_evaluations" / "groups" / _sanitize_tag(group)
 
 
 def resolve_evaluation_dir(run_tag: str | None = None, when: datetime | None = None) -> Path:
@@ -45,16 +60,41 @@ def resolve_save_dir(
     phase: str = "finetuned",
     run_tag: str | None = None,
     when: datetime | None = None,
+    group: str | None = None,
 ) -> Path:
     env = os.environ.get("SEG_SAVE_DIR", "").strip()
     if env:
         root = Path(env)
     else:
-        root = phase_root(phase, architecture) / run_dir_name(run_tag, when)
+        root = phase_root(phase, architecture, group=group) / run_dir_name(run_tag, when)
     root.mkdir(parents=True, exist_ok=True)
     (root / "checkpoints").mkdir(exist_ok=True)
     (root / "plots").mkdir(exist_ok=True)
     return root
+
+
+def find_finished_run(
+    phase: str,
+    architecture: str,
+    run_tag: str,
+    group: str,
+) -> Path | None:
+    """Najnowszy katalog z _FINISHED_ i pasującym run_tag (tylko w groups/<group>/)."""
+    base = phase_root(phase, architecture, group=group)
+    if not base.is_dir():
+        return None
+    matches: list[Path] = []
+    for child in base.iterdir():
+        if not child.is_dir() or child.name.startswith("_"):
+            continue
+        if run_tag_from_dir_name(child.name) != run_tag:
+            continue
+        if (child / FINISHED_MARKER).is_file():
+            matches.append(child)
+    if not matches:
+        return None
+    matches.sort(key=lambda p: p.name, reverse=True)
+    return matches[0]
 
 
 def find_latest_run_dir(architecture: str, phase: str = "finetuned") -> Path | None:

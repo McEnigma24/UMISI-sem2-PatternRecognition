@@ -1,14 +1,14 @@
 """Trening od zera (losowe wagi) -> saved_models/pretrained/from_scratch/<arch>/<run>.
 
-Smoke vs FULL: w SCRATCH_ALL aktywne wpisy SMOKE albo FULL (drugie zakomentowane) —
-uruchomienie zawsze przez ./normal_process_start.sh (main.py).
+Smoke vs FULL: flaga `SMOKE_TEST` w finetune_presets.py — uruchomienie przez ./normal_process_start.sh (main.py).
 """
 
 from __future__ import annotations
 
-from finetune_presets import _SEG_SMOKE
+from finetune_presets import SMOKE_TEST, _FULL_GROUP, _SEG_SMOKE
 
 _SCRATCH_BASE = dict(
+    run_group=None,
     max_train_images=0,
     max_val_images=1000,
     eval_val_images=0,
@@ -58,15 +58,17 @@ SCRATCH_YOLO11M = {
 
 _YOLO_SMOKE = {**_SEG_SMOKE, "model_hparams": {"yolo_weights": "yolo11m-seg.pt", "imgsz": 640}}
 
-SCRATCH_ALL: list[dict] = [
-    # --- SMOKE ---
-    {**SCRATCH_SEGFORMER_B2, **_SEG_SMOKE},
-    {**SCRATCH_MASK2FORMER, **_SEG_SMOKE},
-    {**SCRATCH_UNETPP, **_SEG_SMOKE},
-    {**SCRATCH_YOLO11M, **_YOLO_SMOKE},
-    # --- FULL ---
-    # {**SCRATCH_SEGFORMER_B2},
-    # {**SCRATCH_MASK2FORMER},
-    # {**SCRATCH_UNETPP},
-    # {**SCRATCH_YOLO11M},
-]
+if SMOKE_TEST:
+    SCRATCH_ALL: list[dict] = [
+        {**SCRATCH_SEGFORMER_B2, **_SEG_SMOKE},
+        {**SCRATCH_MASK2FORMER, **_SEG_SMOKE},
+        {**SCRATCH_UNETPP, **_SEG_SMOKE},
+        {**SCRATCH_YOLO11M, **_YOLO_SMOKE},
+    ]
+else:
+    SCRATCH_ALL = [
+        {**SCRATCH_SEGFORMER_B2, **_FULL_GROUP},
+        {**SCRATCH_MASK2FORMER, **_FULL_GROUP},
+        {**SCRATCH_UNETPP, **_FULL_GROUP},
+        {**SCRATCH_YOLO11M, **_FULL_GROUP},
+    ]

@@ -1,0 +1,40 @@
+---
+description: lab04/ai — AGENT uruchamia trening/smoke WYŁĄCZNIE przez normal_process_start.sh
+alwaysApply: true
+---
+
+# lab04/ai: uruchamianie treningu — tylko `normal_process_start.sh` (AGENT)
+
+## Jedyna dozwolona komenda (AGENT / Cursor)
+
+**MUST:** agent (Cursor) odpala `main.py` / smoke / weryfikację pipeline **wyłącznie** tak — **na pierwszym planie**, **czeka na koniec**:
+
+```bash
+cd lab04/ai && ./normal_process_start.sh
+```
+
+To jest jedyny punkt wejścia. Skrypt sam woła Docker → `start.sh` → `src/main.py` i zapisuje log do `normal_process.log`.
+
+- W praktyce: jedno wywołanie `Shell` z dużym `block_until_ms` (smoke ~20 min, pełny run dłużej). Po przekroczeniu limitu narzędzia **nie** uruchamiać treningu inną ścieżką — czekać (np. `AwaitShell`) aż `normal_process_start.sh` się skończy.
+
+## MUST NOT (AGENT)
+
+**MUST NOT** używać żadnej z poniższych ścieżek ani równoważnych — nawet „żeby było szybciej” lub „żeby ominąć unbuffer”:
+
+- `./shell.sh ./start.sh`
+- `./shell.sh` + dowolne `python src/main.py` / `uv run python src/main.py`
+- `./start.sh` bezpośrednio (bez `normal_process_start.sh`)
+- `docker compose run … ./start.sh` / `scripts/dsh ./start.sh`
+- `./background_process_start.sh`, `nohup`, `&`, `setsid`, `block_until_ms: 0`
+- trening na hoście: `.venv/bin/python src/main.py`, `uv run python src/main.py` z pominięciem Dockera
+
+Długie runy w tle (`background_process_start.sh`) — **tylko użytkownik**, nie agent.
+
+## Smoke i FULL
+
+- Smoke: `SMOKE_TEST = True` w [`src/finetune_presets.py`](src/finetune_presets.py). Po smoke **przywróć** poprzednią wartość flagi.
+- Nie ustawiaj `SMOKE_TEST = False` (FULL) bez wyraźnej prośby użytkownika.
+- Smoke: `_SEG_SMOKE`, `run_group=None`, całość **≤ 15 min**. **MUST NOT:** osobne skrypty smoke, env `SEG_SMOKE`.
+- Przed startem: `nvidia-smi` (GPU wolne); log postępu: `grep 'PROGRESS LOG' normal_process.log`.
+
+**Grupy runów:** `run_group` (np. `full_run`) → `saved_models/.../groups/...` + `_FINISHED_`; pomijanie: `PROGRESS LOG - … SKIPPED`.

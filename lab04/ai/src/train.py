@@ -25,7 +25,8 @@ from lightning.pytorch.strategies import DDPStrategy
 from torch.utils.data import DataLoader
 
 from _utils_.log_print import log_print
-from _utils_.run_paths import resolve_save_dir, write_run_meta
+from _utils_.mem_info import log_memory
+from _utils_.run_paths import FINISHED_MARKER, resolve_save_dir, write_run_meta
 from classes import NUM_CLASSES
 from data.dataset import BddSegDataset
 from lit.callbacks import SegRunLogCallback
@@ -37,6 +38,7 @@ from models.yolo11_seg import run_yolo_training
 
 PHASE_SCRATCH = "pretrained/from_scratch"
 SOURCE_SCRATCH = "scratch"
+MEM_LOG_EVERY_S = 300
 
 
 def _is_rank_zero() -> bool:
@@ -45,7 +47,12 @@ def _is_rank_zero() -> bool:
 
 def launch_job(*, phase: str, source: str, tensorboard_dir: str, preset: dict) -> Path:
     """Trening w osobnym procesie; zwraca katalog runu albo rzuca przy błędzie."""
-    save_dir = resolve_save_dir(preset["architecture"], phase=phase, run_tag=preset["run_tag"])
+    save_dir = resolve_save_dir(
+        preset["architecture"],
+        phase=phase,
+        run_tag=preset["run_tag"],
+        group=preset.get("run_group"),
+    )
     job = {
         "phase": phase,
         "source": source,
@@ -60,13 +67,19 @@ def launch_job(*, phase: str, source: str, tensorboard_dir: str, preset: dict) -
         start_new_session=True,
     )
     try:
-        rc = proc.wait()
+        while True:
+            try:
+                rc = proc.wait(timeout=MEM_LOG_EVERY_S)
+                break
+            except subprocess.TimeoutExpired:
+                log_memory("trening w toku", run_dir=save_dir, root_pid=proc.pid)
     finally:
         # rank 1 DDP przeżywa OOM-kill ranku 0 i spamuje TCPStore — sprzątamy całą grupę
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, signal.SIGKILL)
     if rc != 0:
         raise RuntimeError(f"Trening {preset['architecture']} zakończony kodem {rc} ({save_dir})")
+    (save_dir / FINISHED_MARKER).touch()
     return save_dir
 
 
@@ -85,6 +98,7 @@ def run_training(
     phase: str,
     source: str,
     run_tag: str,
+    run_group: str | None,
     tensorboard_dir: str,
     save_dir: str,
     max_train_images: int,
@@ -158,6 +172,9 @@ def run_training(
             num_workers=num_workers,
             precision=precision,
         )
+        last_pt = save_dir / "ultralytics" / "weights" / "last.pt"
+        if _is_rank_zero() and not last_pt.is_file():
+            raise RuntimeError(f"Trening YOLO {architecture} nie zapisał {last_pt}")
         return save_dir
 
     train_ds = BddSegDataset("train", augment=True, max_images=max_train_images)

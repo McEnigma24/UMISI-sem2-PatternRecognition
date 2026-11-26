@@ -1,0 +1,23 @@
+---
+description: lab04/ai — styl plików finetune_presets / training_presets (bez przebudowy)
+alwaysApply: true
+---
+
+# lab04/ai: styl presetów (MUST)
+
+**MUST** zachować układ w `src/finetune_presets.py` i `src/training_presets.py`:
+
+- jawne słowniki: `_SEG_BASE`, `_SCRATCH_BASE`, `_SEG_SMOKE`, `_FULL_GROUP`, `_YOLO_SMOKE`
+- wpisy modeli: `FT_X = {**_SEG_BASE, "architecture": ..., "run_tag": ..., ...}`
+- flaga `SMOKE_TEST` + dwie sekcje listy:
+
+```python
+if SMOKE_TEST:
+    FINETUNE_ALL = [{**FT_SEGFORMER_B2, **_SEG_SMOKE}, ...]
+else:
+    FINETUNE_ALL = [{**FT_SEGFORMER_B2, **_FULL_GROUP}, ...]
+```
+
+**MUST NOT:** dataclasses, YAML/JSON, pętle/compression budujące listę presetów, funkcje-buildery, domyślne hparamy w `train.py` zamiast w presetach.
+
+Wolno tylko **dopisywać/zmieniać wartości** i wpisy w tym układzie, gdy użytkownik o to prosi.

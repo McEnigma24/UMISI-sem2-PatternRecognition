@@ -10,6 +10,8 @@ from pathlib import Path
 import lightning.pytorch as pl
 import torch
 
+from _utils_.mem_info import log_memory
+from _utils_.log_print import log_print
 from classes import CLASS_NAMES
 
 
@@ -28,6 +30,22 @@ class SegRunLogCallback(pl.Callback):
             (self.save_dir / "model_summary.txt").write_text(
                 f"architecture: {self.architecture}\nparams: {n_params:,}\n\n{pl_module.model}\n"
             )
+            log_memory("zaczynam fit", run_dir=self.save_dir)
+
+    def on_train_epoch_start(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        if not trainer.is_global_zero:
+            return
+        ep = trainer.current_epoch + 1
+        cap = trainer.max_epochs
+        log_print(f"Epoka {ep}/{cap}")
+        log_memory(f"start epoki {ep}/{cap}", run_dir=self.save_dir)
+
+    def on_train_epoch_end(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        if not trainer.is_global_zero:
+            return
+        ep = trainer.current_epoch + 1
+        cap = trainer.max_epochs
+        log_memory(f"koniec epoki {ep}/{cap}", run_dir=self.save_dir)
 
     def on_validation_end(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
         if trainer.sanity_checking:
