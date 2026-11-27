@@ -80,27 +80,63 @@ FT_YOLO11M = {
     **_SEG_BASE,
     "architecture": "yolo11m_seg",
     "run_tag": "ft-yolo11m",
-    "batch_size": 8,
+    "batch_size": 4,
     "baseline_batch_size": 16,
     "baseline_learning_rate": 1e-3,
     "learning_rate_max": 2e-3,
-    "model_hparams": {"yolo_weights": "yolo11m-seg.pt", "imgsz": 1024},
+    "warmup_ratio": 0.02,
+    "eval_val_images": 1000,
+    "eval_test_images": 2000,
+    "model_hparams": {
+        "yolo_weights": "yolo11m-seg.pt",
+        "imgsz": 1024,
+        "time_hours": 4.75,
+        "close_mosaic": 1,
+    },
 }
 # Alternatywy (mniejsze): SegFormer-B1 "nvidia/segformer-b1-finetuned-cityscapes-1024-1024", YOLO11s-seg "yolo11s-seg.pt"
 
-_YOLO_SMOKE = {**_SEG_SMOKE, "model_hparams": {"yolo_weights": "yolo11m-seg.pt", "imgsz": 640}}
+_YOLO_SMOKE = {
+    **_SEG_SMOKE,
+    "batch_size": 4,
+    "max_train_images": 64,
+    "model_hparams": {
+        "yolo_weights": "yolo11m-seg.pt",
+        "imgsz": 1024,
+        "time_hours": 0,
+        "close_mosaic": 0,
+    },
+}
+
+FT_YOLO11M_10K = {
+    **FT_YOLO11M,
+    "run_tag": "ft-yolo11m-10k",
+    "data_subset": "lab_a_10k",
+    "max_train_images": 0,
+    "max_val_images": 0,
+    "eval_val_images": 0,
+    "eval_test_images": 0,
+    "epochs": 100,
+    "model_hparams": {
+        **FT_YOLO11M["model_hparams"],
+        "time_hours": 2.0,
+    },
+}
+
+_YOLO_10K_SMOKE = {
+    **_YOLO_SMOKE,
+    "data_subset": "lab_a_10k",
+    "max_train_images": 64,
+    "max_val_images": 8,
+    "eval_val_images": 8,
+    "eval_test_images": 8,
+}
 
 if SMOKE_TEST:
     FINETUNE_ALL: list[dict] = [
-        {**FT_SEGFORMER_B2, **_SEG_SMOKE},
-        {**FT_MASK2FORMER, **_SEG_SMOKE},
-        {**FT_UNETPP, **_SEG_SMOKE},
-        {**FT_YOLO11M, **_YOLO_SMOKE},
+        {**FT_YOLO11M_10K, **_YOLO_10K_SMOKE},
     ]
 else:
     FINETUNE_ALL = [
-        {**FT_SEGFORMER_B2, **_FULL_GROUP},
-        {**FT_MASK2FORMER, **_FULL_GROUP},
-        {**FT_UNETPP, **_FULL_GROUP},
-        {**FT_YOLO11M, **_FULL_GROUP},
+        {**FT_YOLO11M_10K, **_FULL_GROUP},
     ]

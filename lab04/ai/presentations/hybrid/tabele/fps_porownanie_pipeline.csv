@@ -1,0 +1,5 @@
+system,etap,fps
+Hybrid,YOLO (lokalizacja),20.69
+Classic,"Lab A (detekcja+HSV, CPU)",0.92
+Hybrid,YOLO + kolor B,18.83
+Fine-tuned,YOLO-seg (det + lampy),24.51

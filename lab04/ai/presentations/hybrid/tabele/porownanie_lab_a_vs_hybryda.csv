@@ -1,0 +1,4 @@
+system,TP,FP,FN,precision,recall,f1,accuracy_na_zbiorze,poprawny_kolor,classic_oracle_na_GT
+Classic,288,2728,1871,0.095,0.133,0.111,0.094,203,0.5614
+Hybryda,963,901,1196,0.5166,0.446,0.4787,0.264,570,0.5614
+Fine-tuned,1464,546,695,0.7284,0.6781,0.7023,0.3316,716,0.5614

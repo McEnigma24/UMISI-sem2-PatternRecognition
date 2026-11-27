@@ -1,0 +1,3 @@
+system,TP_detekcji,FP,FN,P_detekcji,R_detekcji,F1_detekcji
+Classic — klasyczna detekcja + HSV,288,2728,1871,0.095,0.133,0.111
+Hybryda — YOLO COCO + HSV,963,901,1196,0.5166,0.446,0.4787

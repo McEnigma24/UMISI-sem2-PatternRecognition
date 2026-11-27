@@ -57,15 +57,30 @@ def predict_image(adapter: SegArchitecture, model, bgr: np.ndarray):
     return pred
 
 
-def split_stems(split: str, max_images: int) -> list[str]:
-    stems = sorted(p.stem for p in (MASK_ROOT / split).glob("*.png"))
+def split_stems(split: str, max_images: int, data_subset: str | None = None) -> list[str]:
+    if data_subset:
+        from data.lab_a_split import subset_stems
+
+        stems = subset_stems(data_subset, split)
+    else:
+        stems = sorted(p.stem for p in (MASK_ROOT / split).glob("*.png"))
     return stems[:max_images] if max_images > 0 else stems
 
 
 @torch.no_grad()
-def evaluate_run(run_dir: Path, *, split: str, max_images: int, render_images: int, out_dir: Path) -> dict:
+def evaluate_run(
+    run_dir: Path,
+    *,
+    split: str,
+    max_images: int,
+    render_images: int,
+    out_dir: Path,
+    data_subset: str | None = None,
+) -> dict:
     adapter, model = load_run_model(run_dir)
-    stems = split_stems(split, max_images)
+    if data_subset is None and (run_dir / "run_meta.json").is_file():
+        data_subset = json.loads((run_dir / "run_meta.json").read_text()).get("data_subset")
+    stems = split_stems(split, max_images, data_subset=data_subset)
     render_dir = out_dir / split
     cm = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=np.int64)
     det = {"tp": 0.0, "fp": 0.0, "fn": 0.0}

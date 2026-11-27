@@ -15,7 +15,7 @@ from classes import NUM_CLASSES
 from data.bdd_labels import image_path
 from models.base import SegArchitecture, SegInstance, SegPrediction
 
-YOLO_ROOT = project_root() / "data_derived" / "yolo"
+YOLO_ROOT = project_root() / "data_derived" / "yolo_boxes"
 DOWNLOADED = project_root() / "saved_models" / "pretrained" / "downloaded" / "ultralytics"
 YOLO_NAMES = ("znak", "obudowa", "red", "yellow", "green")
 # YOLO id -> klasa semantyczna; obudowa malowana pierwsza, diody/znaki na wierzchu
@@ -37,13 +37,23 @@ def _link_images(split: str, stems: list[str]) -> list[str]:
     return paths
 
 
-def build_yolo_dataset(out_dir: Path, *, max_train_images: int, max_val_images: int) -> Path:
+def build_yolo_dataset(
+    out_dir: Path,
+    *,
+    max_train_images: int,
+    max_val_images: int,
+    data_subset: str | None = None,
+) -> Path:
     """data.yaml + listy obrazów (tylko stemy z maskami, te same co BddSegDataset)."""
     from data.dataset import MASK_ROOT
+    from data.lab_a_split import subset_stems
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for split, limit in (("train", max_train_images), ("val", max_val_images)):
-        stems = sorted(p.stem for p in (MASK_ROOT / split).glob("*.png"))
+        if data_subset:
+            stems = subset_stems(data_subset, split)
+        else:
+            stems = sorted(p.stem for p in (MASK_ROOT / split).glob("*.png"))
         if limit > 0:
             stems = stems[:limit]
         missing = [s for s in stems if not (YOLO_ROOT / split / "labels" / f"{s}.txt").is_file()]
@@ -136,27 +146,59 @@ def run_yolo_training(
     warmup_ratio: float,
     num_workers: int,
     precision: str,
+    time_hours: float = 0.0,
+    close_mosaic: int = 10,
+    data_subset: str | None = None,
 ) -> None:
     data_yaml = build_yolo_dataset(
         save_dir / "yolo_data",
         max_train_images=max_train_images,
         max_val_images=max_val_images,
+        data_subset=data_subset,
     )
     # check_amp ultralytics pobiera yolo11n.pt do cwd — trzymamy to w katalogu pobranych wag
     prev_cwd = Path.cwd()
     DOWNLOADED.mkdir(parents=True, exist_ok=True)
     os.chdir(DOWNLOADED)
     try:
-        _train(model, data_yaml, save_dir, epochs, batch, imgsz, devices, learning_rate,
-               weight_decay, warmup_ratio, num_workers, precision)
+        _train(
+            model,
+            data_yaml,
+            save_dir,
+            epochs,
+            batch,
+            imgsz,
+            devices,
+            learning_rate,
+            weight_decay,
+            warmup_ratio,
+            num_workers,
+            precision,
+            time_hours=time_hours,
+            close_mosaic=close_mosaic,
+        )
     finally:
         os.chdir(prev_cwd)
 
 
-def _train(model, data_yaml, save_dir, epochs, batch, imgsz, devices, learning_rate,
-           weight_decay, warmup_ratio, num_workers, precision) -> None:
-    # ultralytics `time=` wydłuża trening do budżetu zamiast go ucinać — limitem są epoki
-    model.train(
+def _train(
+    model,
+    data_yaml,
+    save_dir,
+    epochs,
+    batch,
+    imgsz,
+    devices,
+    learning_rate,
+    weight_decay,
+    warmup_ratio,
+    num_workers,
+    precision,
+    *,
+    time_hours: float,
+    close_mosaic: int,
+) -> None:
+    train_kw: dict = dict(
         data=str(data_yaml),
         epochs=epochs,
         imgsz=imgsz,
@@ -174,4 +216,8 @@ def _train(model, data_yaml, save_dir, epochs, batch, imgsz, devices, learning_r
         save_period=1,
         plots=True,
         verbose=False,
+        close_mosaic=close_mosaic,
     )
+    if time_hours > 0:
+        train_kw["time"] = time_hours
+    model.train(**train_kw)

@@ -3,7 +3,7 @@
   "positional_lamp": 82405,
   "signs": 342620,
   "housing_only": 81683,
-  "processed": 99620,
+  "processed": 199620,
   "masks_on_disk": {
     "train": 70000,
     "val": 10000,

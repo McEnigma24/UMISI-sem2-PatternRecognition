@@ -1,0 +1,3 @@
+system,instancje_do_koloru,trafnosc_koloru_na_TP_%,uwaga
+Classic — klasyczna detekcja + HSV,288,70.5,kolor tylko na 288 poprawnie znalezionych światłach
+Hybryda — YOLO COCO + HSV,963,59.19,kolor tylko na 963 poprawnie znalezionych światłach (inna populacja TP)

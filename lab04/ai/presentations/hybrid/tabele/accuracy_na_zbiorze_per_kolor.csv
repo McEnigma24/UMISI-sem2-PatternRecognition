@@ -1,0 +1,5 @@
+kolor_GT,n_GT,Classic_poprawny,Classic_accuracy,Hybryda_poprawny,Hybryda_accuracy,FineTuned_poprawny,FineTuned_accuracy
+green,739,168,0.2273,295,0.3992,41,0.0555
+red,372,25,0.0672,117,0.3145,14,0.0376
+yellow,27,4,0.1481,13,0.4815,0,0.0
+unknown,1021,6,0.0059,145,0.142,661,0.6474

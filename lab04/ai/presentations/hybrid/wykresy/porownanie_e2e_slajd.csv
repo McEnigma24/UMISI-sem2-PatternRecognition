@@ -1,0 +1,4 @@
+system,e2e_ok,e2e_acc_pct,fps_pipeline
+Classic,203,9.4,0.9153512997485029
+Hybrid,570,26.4,20.427698417137695
+Fine-tuned,716,33.16,28.83425022481719

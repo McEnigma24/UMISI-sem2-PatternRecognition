@@ -1,0 +1,5 @@
+system,kolor_gt,n_gt,trafnosc_pct
+Hybryda YOLO + HSV,red,196,59.69
+Hybryda YOLO + HSV,yellow,14,92.86
+Hybryda YOLO + HSV,green,377,78.25
+Hybryda YOLO + HSV,unknown,376,38.56

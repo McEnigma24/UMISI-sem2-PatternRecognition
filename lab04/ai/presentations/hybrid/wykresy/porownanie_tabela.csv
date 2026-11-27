@@ -1,0 +1,14 @@
+system,cell,count
+Classic,TP,288.0
+Classic,FN,1871.0
+Classic,FP,2728.0
+Hybrid,TP,963.0
+Hybrid,FN,1196.0
+Hybrid,FP,901.0
+Fine-tuned,TP,1464.0
+Fine-tuned,FN,695.0
+Fine-tuned,FP,546.0
+Classic,Precision,0.095
+Hybrid,Precision,0.5166
+Classic,Recall,0.133
+Hybrid,Recall,0.446

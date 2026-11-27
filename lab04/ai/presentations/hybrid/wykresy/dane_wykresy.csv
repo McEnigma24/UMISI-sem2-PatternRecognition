@@ -1,0 +1,5 @@
+kolor_GT,n_GT,Classic_poprawny_kolor,Classic_accuracy_%,Hybryda_poprawny_kolor,Hybryda_accuracy_%,FineTuned_poprawny_kolor,FineTuned_accuracy_%
+red,372,25,6.72,117,31.45,14,3.76
+yellow,27,4,14.81,13,48.15,0,0.0
+green,739,168,22.73,295,39.92,41,5.55
+unknown,1021,6,0.59,145,14.2,661,64.74

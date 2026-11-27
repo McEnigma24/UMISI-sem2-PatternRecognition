@@ -1,0 +1,42 @@
+{
+  "weights": "/home/womackow/CODE_SPACE/agh/sem2/UMISI-sem2-PatternRecognition/lab04/ai/saved_models/pretrained/downloaded/ultralytics/yolo11m-seg.pt",
+  "imgsz": 1280,
+  "conf": 0.25,
+  "conf_all": 0.1,
+  "conf_tl": 0.1,
+  "stems": [
+    "ac517380-00000000",
+    "ac56c836-bdabca21",
+    "ac6d4f42-00000000",
+    "ac6e638d-7c84846d",
+    "ac73d367-0cb39ad0",
+    "ac985232-00000000",
+    "ada0552e-51d73d3c",
+    "b99f7c8d-b97e0d1d"
+  ],
+  "picks": {
+    "traffic_light": [
+      "b99f7c8d-b97e0d1d"
+    ],
+    "stop_sign": [
+      "ada0552e-51d73d3c"
+    ],
+    "mixed": [
+      "b99f7c8d-b97e0d1d"
+    ],
+    "sceny": [
+      "ac517380-00000000",
+      "ac56c836-bdabca21",
+      "ac6d4f42-00000000",
+      "ac6e638d-7c84846d",
+      "ac73d367-0cb39ad0",
+      "ac985232-00000000"
+    ],
+    "day_night": [
+      "b99f7c8d-b97e0d1d"
+    ],
+    "manual": [
+      "ac6d4f42-00000000"
+    ]
+  }
+}

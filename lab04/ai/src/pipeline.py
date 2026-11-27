@@ -44,6 +44,7 @@ TRAIN_META_KEYS = (
     "num_workers",
     "precision",
     "model_hparams",
+    "data_subset",
 )
 PREPARE_WORKERS = 8
 COMPARE_EXAMPLES = 6
@@ -107,8 +108,16 @@ def _mask_limits(presets: list[dict]) -> dict[str, int]:
 def ensure_masks(presets: list[dict]) -> None:
     limits = _mask_limits(presets)
     log_print(f"Maski: limity per split {limits} (0 = cały split)")
+    stems_by_split = None
+    subset_names = {p.get("data_subset") for p in presets if p.get("data_subset")}
+    if len(subset_names) == 1:
+        name = subset_names.pop()
+        from data.lab_a_split import load_splits
+
+        stems_by_split = load_splits(name)
+        log_print(f"data_subset={name}: train={len(stems_by_split['train'])} val={len(stems_by_split['val'])} test={len(stems_by_split['test'])}")
     log_memory("przed maskami")
-    agg = prepare_masks(limits, workers=PREPARE_WORKERS)
+    agg = prepare_masks(limits, workers=PREPARE_WORKERS, stems_by_split=stems_by_split)
     log_memory("po maskach")
     log_print(f"Maski gotowe: nowe={agg['processed']} istniejące={agg['skipped']}")
 

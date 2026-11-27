@@ -123,6 +123,7 @@ def run_training(
     backbone_lr_mult: float,
     checkpoint_every: int,
     model_hparams: dict,
+    data_subset: str | None = None,
 ) -> Path:
     hparams = {k: v for k, v in locals().items() if k not in ("tensorboard_dir", "save_dir")}
     adapter = get_architecture(architecture)
@@ -171,14 +172,25 @@ def run_training(
             warmup_ratio=warmup_ratio,
             num_workers=num_workers,
             precision=precision,
+            time_hours=float(model_hparams.get("time_hours", 0) or 0),
+            close_mosaic=int(model_hparams.get("close_mosaic", 10)),
+            data_subset=data_subset,
         )
         last_pt = save_dir / "ultralytics" / "weights" / "last.pt"
         if _is_rank_zero() and not last_pt.is_file():
             raise RuntimeError(f"Trening YOLO {architecture} nie zapisał {last_pt}")
         return save_dir
 
-    train_ds = BddSegDataset("train", augment=True, max_images=max_train_images)
-    val_ds = BddSegDataset("val", augment=False, max_images=max_val_images)
+    if data_subset:
+        from data.lab_a_split import subset_stems
+
+        train_stems = subset_stems(data_subset, "train")
+        val_stems = subset_stems(data_subset, "val")
+        train_ds = BddSegDataset("train", augment=True, max_images=max_train_images, stems=train_stems)
+        val_ds = BddSegDataset("val", augment=False, max_images=max_val_images, stems=val_stems)
+    else:
+        train_ds = BddSegDataset("train", augment=True, max_images=max_train_images)
+        val_ds = BddSegDataset("val", augment=False, max_images=max_val_images)
     train_loader = DataLoader(
         train_ds,
         batch_size=batch_size,

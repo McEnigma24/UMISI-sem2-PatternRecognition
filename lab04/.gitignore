@@ -3,3 +3,6 @@ __pycache__/
 
 data
 core*
+
+ai/data_derived/splits/
+ai/data_derived/yolo_boxes/
